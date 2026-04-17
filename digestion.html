@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sentence Patterns Quiz | IQ Tech</title>
+
+<style>
+/* (Same CSS as before, only minor tweaks for MCQs) */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Segoe UI', Tahoma, sans-serif;
+  background: linear-gradient(135deg, #141e30, #243b55);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 100vh;
+  padding: 20px;
+}
+header { width: 100%; background: #003366; color: white; padding: 20px; text-align: center; font-size: 24px; font-weight: bold; border-radius: 10px 10px 0 0; margin-bottom: 10px; }
+nav { display: flex; justify-content: center; align-items: center; gap: 30px; background: #0055aa; padding: 12px; width: 100%; border-radius: 0 0 20px 20px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); margin-bottom: 20px; }
+nav a { color: white; text-decoration: none; font-weight: bold; font-size: 15px; transition: 0.3s; }
+nav a:hover { color: #ffd700; }
+.page { display: flex; justify-content: center; gap: 20px; width: 100%; max-width: 1200px; align-items: flex-start; }
+.ad-side { width: 160px; background: #ddd; text-align: center; padding: 10px; font-weight: bold; border-radius: 10px; min-height: 300px; display: flex; justify-content: center; align-items: center; }
+.container { flex: 1; max-width: 900px; width: 100%; background: rgba(255,255,255,0.95); backdrop-filter: blur(10px); border-radius: 25px; box-shadow: 0 25px 60px rgba(0,0,0,0.35); padding: 40px; transition: 0.3s ease; }
+.ad-inline { margin: 20px 0; background: #ccc; padding: 15px; text-align: center; font-weight: bold; border-radius: 8px; }
+.setup { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 20px; }
+.setup input { padding: 14px; border-radius: 12px; border: 1px solid #ddd; font-size: 15px; transition: 0.3s; }
+.setup input:focus { outline: none; border-color: #1e3c72; box-shadow: 0 0 10px rgba(30,60,114,0.3); }
+button { padding: 14px; border: none; border-radius: 12px; cursor: pointer; font-weight: 600; font-size: 14px; transition: 0.3s ease; }
+.start-btn { width: 100%; background: #1e3c72; color: white; margin-bottom: 15px; }
+.start-btn:hover { background: #2a5298; transform: translateY(-2px); }
+.nav-buttons { display: flex; justify-content: space-between; margin-top: 20px; gap: 10px; }
+.nav-buttons button { background: #2a5298; color: white; flex: 1; }
+.nav-buttons button:hover { background: #1e3c72; }
+#submitAll { display: none; width: 100%; margin-top: 20px; background: #28a745; color: white; }
+#submitAll:hover { background: #1f7d36; }
+.timer { text-align: center; font-weight: bold; font-size: 18px; margin: 20px 0; color: #c0392b; }
+.question-box { background: #f8f9fb; padding: 18px; border-radius: 18px; margin-bottom: 15px; border: 1px solid #eee; box-shadow: 0 5px 15px rgba(0,0,0,0.05); }
+.question-box p { margin-bottom: 8px; font-weight: 500; }
+.feedback { margin-top: 6px; font-weight: bold; }
+.correct { color: #28a745; }
+.wrong { color: #c0392b; }
+#scoreBox { margin-top: 20px; padding: 15px; border-radius: 15px; background: #eafaf1; border-left: 6px solid #28a745; font-weight: bold; text-align: center; font-size: 18px; }
+.ad-bottom { width: 100%; background: #ccc; text-align: center; padding: 15px; font-weight: bold; border-radius: 8px; margin-top: 20px; }
+@media(max-width:900px){ .ad-side { display: none; } .setup { grid-template-columns: 1fr; } }
+</style>
+</head>
+
+<body>
+
+<header>IQ Tech  Quiz</header>
+
+<nav>
+  <a href="topics.html">Topics</a>
+  <a href="pdf.html">PDFs</a>
+  <a href="about.html">About</a>
+</nav>
+
+<div class="page">
+  <div class="ad-side">Left Ad</div>
+
+  <div class="container">
+    <div class="ad-inline">Top Banner Ad</div>
+
+    <div class="setup">
+      <input type="number" id="range" placeholder="Number of Questions (e.g. 20)">
+      <input type="number" id="timeLimit" placeholder="Time (minutes)">
+    </div>
+
+    <button class="start-btn" onclick="startQuiz()">Start Quiz</button>
+
+    <div class="timer" id="timer"></div>
+
+    <div class="ad-inline">In-Quiz Ad</div>
+
+    <div id="quizArea"></div>
+
+    <div class="nav-buttons">
+      <button id="prevBtn" onclick="prevPage()">Previous</button>
+      <button id="nextBtn" onclick="nextPage()">Next</button>
+    </div>
+
+    <button id="submitAll" onclick="submitQuiz()">Submit Quiz</button>
+
+    <div id="scoreBox"></div>
+
+    <div class="ad-bottom">Bottom Banner Ad</div>
+  </div>
+
+  <div class="ad-side">Right Ad</div>
+</div>
+
+<script>
+// QUESTIONS - Now include options for MCQs
+const questionsOriginal = [
+
+{q:"Food is any substance consumed to provide ____.","options":["nutritional support","entertainment","sleep","movement"],"answer":"nutritional support"},
+
+{q:"Nutrients are substances that provide ____.","options":["energy and growth","only water","only heat","only movement"],"answer":"energy and growth"},
+
+{q:"Food can come from plant, animal or ____ origin.","options":["fungal","mineral","chemical","metal"],"answer":"fungal"},
+
+{q:"Malnutrition occurs when the body does not get enough ____.","options":["nutrients","water","oxygen","exercise"],"answer":"nutrients"},
+
+{q:"One symptom of malnutrition is ____.","options":["fatigue","strength","growth","energy"],"answer":"fatigue"},
+
+{q:"The process of taking food into the body is called ____.","options":["ingestion","digestion","absorption","egestion"],"answer":"ingestion"},
+
+{q:"Digestion is the process of breaking down food into ____.","options":["simple soluble forms","large particles","solid blocks","liquid fats"],"answer":"simple soluble forms"},
+
+{q:"Digestion involves ____ processes.","options":["physical and chemical","only chemical","only physical","none"],"answer":"physical and chemical"},
+
+{q:"The digestive system is also known as the ____.","options":["alimentary canal","circulatory system","respiratory system","nervous system"],"answer":"alimentary canal"},
+
+{q:"The digestive tract begins at the ____.","options":["mouth","stomach","intestine","anus"],"answer":"mouth"},
+
+{q:"The digestive tract ends at the ____.","options":["anus","stomach","mouth","oesophagus"],"answer":"anus"},
+
+{q:"The mouth contains teeth, tongue and ____.","options":["salivary glands","lungs","kidneys","liver"],"answer":"salivary glands"},
+
+{q:"Teeth help to ____ food.","options":["chew","store","absorb","transport"],"answer":"chew"},
+
+{q:"Saliva contains an enzyme called ____.","options":["ptyalin","lipase","trypsin","pepsin"],"answer":"ptyalin"},
+
+{q:"Ptyalin helps to break down ____.","options":["starch","protein","fat","vitamins"],"answer":"starch"},
+
+{q:"The pharynx is also known as the ____.","options":["throat","mouth","stomach","gullet"],"answer":"throat"},
+
+{q:"The epiglottis prevents food from entering the ____.","options":["trachea","stomach","intestine","mouth"],"answer":"trachea"},
+
+{q:"The oesophagus connects the pharynx to the ____.","options":["stomach","mouth","anus","liver"],"answer":"stomach"},
+
+{q:"Food moves through the oesophagus by ____.","options":["peristalsis","diffusion","osmosis","respiration"],"answer":"peristalsis"},
+
+{q:"The stomach temporarily stores ____.","options":["food","water","air","blood"],"answer":"food"},
+
+{q:"Gastric juice contains hydrochloric acid and ____.","options":["proteases","lipids","vitamins","minerals"],"answer":"proteases"},
+
+{q:"Chyme is ____.","options":["partially digested food","fully digested food","waste","liquid"],"answer":"partially digested food"},
+
+{q:"The liver produces ____.","options":["bile","saliva","enzymes","acid"],"answer":"bile"},
+
+{q:"Bile is stored in the ____.","options":["gall bladder","stomach","pancreas","intestine"],"answer":"gall bladder"},
+
+{q:"Bile helps in the digestion of ____.","options":["fats","proteins","carbohydrates","vitamins"],"answer":"fats"},
+
+{q:"The pancreas secretes ____.","options":["pancreatic juice","bile","saliva","acid"],"answer":"pancreatic juice"},
+
+{q:"Pancreatic juice contains enzymes like amylase, trypsin and ____.","options":["lipase","pepsin","rennin","mucus"],"answer":"lipase"},
+
+{q:"The small intestine consists of duodenum, jejunum and ____.","options":["ileum","colon","rectum","caecum"],"answer":"ileum"},
+
+{q:"The duodenum receives ____ from the stomach.","options":["chyme","saliva","bile","blood"],"answer":"chyme"},
+
+{q:"Absorption of nutrients mainly occurs in the ____.","options":["ileum","stomach","mouth","pharynx"],"answer":"ileum"},
+
+{q:"The large intestine absorbs ____ from food.","options":["water","protein","fat","vitamins"],"answer":"water"},
+
+{q:"The colon is part of the ____.","options":["large intestine","small intestine","stomach","oesophagus"],"answer":"large intestine"},
+
+{q:"The rectum stores ____ temporarily.","options":["faeces","food","water","gas"],"answer":"faeces"},
+
+{q:"The anus is the opening for ____.","options":["waste removal","food intake","digestion","absorption"],"answer":"waste removal"},
+
+{q:"The digestive system helps to ____.","options":["break down food","pump blood","control movement","breathe air"],"answer":"break down food"},
+
+{q:"Bile makes the environment in the intestine ____.","options":["alkaline","acidic","neutral","hot"],"answer":"alkaline"},
+
+{q:"Emulsification means breaking fats into ____.","options":["tiny droplets","large pieces","liquid","gas"],"answer":"tiny droplets"},
+
+{q:"The jejunum helps in ____ food.","options":["further digestion","storage","absorption only","removal"],"answer":"further digestion"},
+
+{q:"The caecum helps to break down ____.","options":["cellulose","protein","fat","sugar"],"answer":"cellulose"},
+
+{q:"Undigested food leaves the body as ____.","options":["faeces","urine","sweat","gas"],"answer":"faeces"},
+
+
+
+
+{q:"The alimentary canal digests mainly ____.","options":["carbohydrates, proteins and lipids","vitamins only","minerals only","water only"],"answer":"carbohydrates, proteins and lipids"},
+
+{q:"Vitamins and minerals are ____.","options":["absorbed without digestion","broken into glucose","converted to fats","digested into amino acids"],"answer":"absorbed without digestion"},
+
+{q:"Chewing of food is a ____.","options":["physical process","chemical reaction","enzyme action","absorption process"],"answer":"physical process"},
+
+{q:"Churning of food occurs mainly in the ____.","options":["stomach and intestine","mouth only","oesophagus","anus"],"answer":"stomach and intestine"},
+
+{q:"Digestive juices help to ____.","options":["break complex food into simple molecules","store food","transport oxygen","remove waste"],"answer":"break complex food into simple molecules"},
+
+{q:"Which of these is not a digestive juice?","options":["blood","saliva","gastric juice","bile"],"answer":"blood"},
+
+{q:"Enzymes are ____.","options":["biological catalysts","waste products","minerals","cells"],"answer":"biological catalysts"},
+
+{q:"Hydrochloric acid is found in the ____.","options":["stomach","mouth","ileum","pancreas"],"answer":"stomach"},
+
+{q:"One function of hydrochloric acid is to ____.","options":["kill pathogens","digest fats","absorb glucose","store food"],"answer":"kill pathogens"},
+
+{q:"Hydrochloric acid provides ____.","options":["acidic medium for enzymes","alkaline medium","energy for cells","oxygen"],"answer":"acidic medium for enzymes"},
+
+{q:"Salivary amylase digests ____.","options":["starch","protein","fat","vitamins"],"answer":"starch"},
+
+{q:"Bile is produced in the ____.","options":["liver","stomach","pancreas","mouth"],"answer":"liver"},
+
+{q:"Bile is stored in the ____.","options":["gall bladder","colon","rectum","ileum"],"answer":"gall bladder"},
+
+{q:"Bile helps in ____.","options":["emulsification of fats","digestion of protein","absorption of glucose","breaking starch"],"answer":"emulsification of fats"},
+
+{q:"Pancreatic juice is produced by the ____.","options":["pancreas","liver","stomach","mouth"],"answer":"pancreas"},
+
+{q:"Pancreatic amylase digests ____.","options":["carbohydrates","proteins","fats","vitamins"],"answer":"carbohydrates"},
+
+{q:"Trypsin is an enzyme that digests ____.","options":["proteins","fats","carbohydrates","minerals"],"answer":"proteins"},
+
+{q:"Lipase digests ____.","options":["fats","proteins","starch","vitamins"],"answer":"fats"},
+
+{q:"The three main enzyme groups are ____.","options":["amylases, proteases and lipases","vitamins, minerals, fats","cells, tissues, organs","oxygen, carbon dioxide, nitrogen"],"answer":"amylases, proteases and lipases"},
+
+{q:"Amylases break down ____.","options":["carbohydrates","fats","proteins","water"],"answer":"carbohydrates"},
+
+{q:"Proteases break down ____.","options":["proteins","carbohydrates","fats","minerals"],"answer":"proteins"},
+
+{q:"Lipases break down ____.","options":["fats","proteins","carbohydrates","vitamins"],"answer":"fats"},
+
+{q:"Digestion of carbohydrates begins in the ____.","options":["mouth","stomach","ileum","colon"],"answer":"mouth"},
+
+{q:"The product of starch digestion is ____.","options":["maltose","glucose","fatty acids","amino acids"],"answer":"maltose"},
+
+{q:"Hydrochloric acid stops the action of ____.","options":["salivary amylase","lipase","trypsin","bile"],"answer":"salivary amylase"},
+
+{q:"Partially digested food in the stomach is called ____.","options":["chyme","faeces","saliva","bile"],"answer":"chyme"},
+
+{q:"Pancreatic amylase acts in the ____.","options":["duodenum","mouth","stomach","rectum"],"answer":"duodenum"},
+
+{q:"Maltose is finally converted into ____.","options":["glucose","protein","fat","vitamin"],"answer":"glucose"},
+
+{q:"Digestion of carbohydrates is completed in the ____.","options":["ileum","mouth","stomach","colon"],"answer":"ileum"},
+
+{q:"Glucose is absorbed into the ____.","options":["bloodstream","stomach","colon","rectum"],"answer":"bloodstream"},
+
+
+
+
+
+
+{q:"Digestion of proteins begins in the ____.","options":["stomach","mouth","ileum","colon"],"answer":"stomach"},
+
+{q:"Pepsin converts proteins into ____.","options":["peptides","glucose","fatty acids","starch"],"answer":"peptides"},
+
+{q:"Rennin is found mainly in ____.","options":["young mammals","plants","adults only","bacteria"],"answer":"young mammals"},
+
+{q:"Trypsin acts in the ____.","options":["duodenum","mouth","colon","rectum"],"answer":"duodenum"},
+
+{q:"Erepsin completes protein digestion into ____.","options":["amino acids","glucose","fatty acids","maltose"],"answer":"amino acids"},
+
+{q:"Digestion of fats begins in the ____.","options":["duodenum","mouth","stomach","colon"],"answer":"duodenum"},
+
+{q:"Bile breaks fats into ____.","options":["tiny droplets","glucose","amino acids","salts"],"answer":"tiny droplets"},
+
+{q:"Lipase converts fats into ____.","options":["fatty acids and glycerol","amino acids","glucose","starch"],"answer":"fatty acids and glycerol"},
+
+{q:"Absorption occurs mainly in the ____.","options":["ileum","stomach","mouth","colon"],"answer":"ileum"},
+
+{q:"Villi are found in the ____.","options":["ileum","stomach","rectum","colon"],"answer":"ileum"},
+
+{q:"Villi increase ____.","options":["surface area for absorption","digestion speed","water loss","enzyme production"],"answer":"surface area for absorption"},
+
+{q:"Glucose is used for ____.","options":["energy production","protein formation","fat storage","waste removal"],"answer":"energy production"},
+
+{q:"Amino acids are used for ____.","options":["growth and repair","energy storage","digestion","water balance"],"answer":"growth and repair"},
+
+{q:"Fats help to ____.","options":["insulate the body","digest food","absorb oxygen","produce enzymes"],"answer":"insulate the body"},
+
+{q:"Egestion is the removal of ____.","options":["undigested food","urine","sweat","carbon dioxide"],"answer":"undigested food"},
+
+{q:"Faeces are stored in the ____.","options":["rectum","stomach","ileum","duodenum"],"answer":"rectum"},
+
+{q:"Water is reabsorbed in the ____.","options":["colon","stomach","mouth","duodenum"],"answer":"colon"},
+
+{q:"Constipation is caused by ____.","options":["lack of fibre","too much exercise","too much water","cold weather"],"answer":"lack of fibre"},
+
+{q:"Constipation results in ____.","options":["hard and dry faeces","watery stool","rapid digestion","vomiting"],"answer":"hard and dry faeces"},
+
+{q:"Indigestion occurs when ____.","options":["food is not properly digested","food is overcooked","food is cold","food is fresh"],"answer":"food is not properly digested"},
+
+{q:"One cause of indigestion is ____.","options":["eating too fast","drinking water","exercise","sleeping early"],"answer":"eating too fast"},
+
+{q:"Indigestion can cause ____.","options":["abdominal pain","strong bones","fast growth","clear skin"],"answer":"abdominal pain"},
+
+{q:"Antacids help to ____.","options":["neutralize stomach acid","increase acid","digest proteins","store food"],"answer":"neutralize stomach acid"},
+
+{q:"The digestive system works with the ____.","options":["circulatory and respiratory systems","skeletal system only","nervous system only","muscular system only"],"answer":"circulatory and respiratory systems"},
+
+{q:"The circulatory system transports ____.","options":["digested nutrients","air only","bones","enzymes"],"answer":"digested nutrients"},
+
+{q:"The respiratory system supplies ____.","options":["oxygen","food","blood","enzymes"],"answer":"oxygen"},
+
+{q:"Cells use oxygen to ____.","options":["release energy from glucose","digest proteins","store fat","absorb water"],"answer":"release energy from glucose"},
+
+{q:"Waste gases are removed by the ____.","options":["lungs","stomach","kidneys","intestine"],"answer":"lungs"},
+
+{q:"Egestion is different from ____.","options":["excretion","digestion","absorption","respiration"],"answer":"excretion"},
+
+{q:"Faeces are products of ____.","options":["digestion","respiration","circulation","absorption"],"answer":"digestion"}
+
+
+
+
+
+
+
+];
+
+let questions = [];
+let userAnswers = [];
+let results = [];
+let currentPage = 0;
+let totalQuestions = 0;
+let timerInterval;
+let quizSubmitted = false;
+const pageSize = 5;
+
+// SHUFFLE
+function shuffle(arr){
+  return arr.sort(()=>Math.random()-0.5);
+}
+
+// START QUIZ
+function startQuiz(){
+  const count = parseInt(document.getElementById("range").value);
+  const minutes = parseInt(document.getElementById("timeLimit").value);
+
+  if(!count || !minutes || count > questionsOriginal.length){
+    alert("Enter valid number of questions and time.");
+    return;
+  }
+
+  clearInterval(timerInterval);
+  document.getElementById("scoreBox").innerHTML="";
+  document.getElementById("timer").innerText="";
+  document.getElementById("submitAll").style.display="none";
+
+  questions = shuffle([...questionsOriginal]).slice(0,count);
+  totalQuestions = questions.length;
+  userAnswers = Array(totalQuestions).fill("");
+  results = Array(totalQuestions).fill(null);
+  quizSubmitted = false;
+  currentPage = 0;
+
+  loadPage();
+  startTimer(minutes*60);
+}
+
+// TIMER
+function startTimer(seconds){
+  timerInterval = setInterval(()=>{
+    let m=Math.floor(seconds/60);
+    let s=seconds%60;
+
+    document.getElementById("timer").innerText=
+      `Time Left: ${m}:${s.toString().padStart(2,'0')}`;
+
+    if(seconds <= 0){
+      clearInterval(timerInterval);
+      submitQuiz();
+    }
+    seconds--;
+  },1000);
+}
+
+// LOAD PAGE
+function loadPage(){
+  const area = document.getElementById("quizArea");
+  area.innerHTML="";
+
+  const start=currentPage*pageSize;
+  const end=Math.min(start+pageSize,totalQuestions);
+
+  for(let i=start;i<end;i++){
+    let disabled = quizSubmitted ? "disabled" : "";
+    let optionsHtml = questions[i].options.map(opt =>
+      `<label>
+         <input type="radio" name="q${i}" value="${opt}" ${userAnswers[i]===opt?"checked":""} ${disabled} 
+           onclick="saveAnswer(${i},'${opt}')"> ${opt}
+       </label><br>`
+    ).join("");
+
+    area.innerHTML+=`
+      <div class="question-box">
+        <p><b>Q${i+1}.</b> ${questions[i].q}</p>
+        ${optionsHtml}
+        <div class="feedback ${results[i]===true?'correct':results[i]===false?'wrong':''}" id="fb${i}">
+          ${results[i]===true ? "Correct!" :
+            results[i]===false ? "Wrong! Correct: "+questions[i].answer : ""}
+        </div>
+      </div>`;
+  }
+
+  document.getElementById("prevBtn").style.display =
+    currentPage===0 ? "none":"inline-block";
+
+  document.getElementById("nextBtn").style.display =
+    end===totalQuestions ? "none":"inline-block";
+
+  checkIfAllAnswered();
+}
+
+// SAVE ANSWER
+function saveAnswer(index,value){
+  userAnswers[index] = value;
+  checkIfAllAnswered();
+}
+
+// CHECK IF ALL ANSWERED
+function checkIfAllAnswered(){
+  const allAnswered = userAnswers.every(ans => ans !== "");
+  if(!quizSubmitted){
+    document.getElementById("submitAll").style.display =
+      allAnswered ? "block" : "none";
+  }
+}
+
+// NAVIGATION
+function prevPage(){
+  if(currentPage>0){
+    currentPage--;
+    loadPage();
+  }
+}
+
+function nextPage(){
+  if((currentPage+1)*pageSize<totalQuestions){
+    currentPage++;
+    loadPage();
+  }
+}
+
+// SUBMIT QUIZ
+function submitQuiz(){
+  if(quizSubmitted) return;
+
+  clearInterval(timerInterval);
+  quizSubmitted = true;
+
+  let score=0;
+
+  for(let i=0;i<totalQuestions;i++){
+    const correct = userAnswers[i] === questions[i].answer;
+    results[i] = correct;
+    if(correct) score++;
+  }
+
+  document.getElementById("submitAll").style.display="none";
+  document.getElementById("scoreBox").innerHTML=
+    `Your Score: ${score} / ${totalQuestions}`;
+
+  loadPage();
+}
+</script>
+
+</body>
+</html>
